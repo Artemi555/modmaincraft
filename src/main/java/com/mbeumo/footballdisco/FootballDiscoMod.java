@@ -79,7 +79,7 @@ public final class FootballDiscoMod {
                 () -> new PlayerPortraitBlock(portraitProperties("mbeumo"), true));
         MBEUMO_BLOCK = castBlock(mbeumo);
         RegistryObject<Item> mbeumoItem = ITEMS.register(MBEUMO_ID,
-                () -> new BlockItem(MBEUMO_BLOCK.get(), new Item.Properties().setId(ITEMS.key(MBEUMO_ID))));
+                () -> new BlockItem(MBEUMO_BLOCK.get(), new Item.Properties().setId(ITEMS.key(MBEUMO_ID)).useBlockDescriptionPrefix()));
         MBEUMO_ITEM = mbeumoItem;
         ALL_BLOCKS.add(castBlock(mbeumo));
         ALL_ITEMS.add(mbeumoItem);
@@ -91,7 +91,7 @@ public final class FootballDiscoMod {
             RegistryObject<PlayerPortraitBlock> block = BLOCKS.register(id,
                     () -> new PlayerPortraitBlock(portraitProperties(id), false));
             RegistryObject<Item> item = ITEMS.register(id,
-                    () -> new BlockItem(block.get(), new Item.Properties().setId(ITEMS.key(id))));
+                    () -> new BlockItem(block.get(), new Item.Properties().setId(ITEMS.key(id)).useBlockDescriptionPrefix()));
             ALL_BLOCKS.add(castBlock(block));
             ALL_ITEMS.add(item);
         }
