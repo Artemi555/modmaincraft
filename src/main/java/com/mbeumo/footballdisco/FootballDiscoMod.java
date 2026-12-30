@@ -136,9 +136,6 @@ public final class FootballDiscoMod {
             }
         });
 
-        // Make sure the network channel is constructed before any player joins.
-        DiscoNetwork.register();
-
         // Restore the persisted "disco started" flag when a world loads.
         ServerStartingEvent.BUS.addListener(event -> {
             if (event.getServer().overworld() != null) {

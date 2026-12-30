@@ -21,8 +21,8 @@ import net.minecraft.world.phys.BlockHitResult;
  * Decorative pixel-art portrait block of a football player.
  * The front face shows the portrait texture; the block can be rotated horizontally.
  *
- * <p>For the trigger block (Brian Mbeumo), pressing with an EMPTY hand opens the
- * confirmation screen (client side) and asks the server for the irreversible event.</p>
+ * <p>For the trigger block (Brian Mbeumo), pressing with an EMPTY hand starts
+ * the irreversible event immediately (no confirmation screen).</p>
  */
 public class PlayerPortraitBlock extends HorizontalDirectionalBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -75,10 +75,10 @@ public class PlayerPortraitBlock extends HorizontalDirectionalBlock {
             // Only an empty hand triggers the event.
             return InteractionResult.PASS;
         }
-        // The actual confirmation happens on the client screen (see ClientEvents) and
-        // is then requested from the server via the network channel.
-        if (level.isClientSide()) {
-            ClientEvents.openWarningScreen();
+        // No confirmation screen: the event starts immediately on the server.
+        // Client side only consumes the click so nothing else happens locally.
+        if (!level.isClientSide() && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            DiscoManager.requestStart(serverPlayer);
         }
         return InteractionResult.SUCCESS;
     }

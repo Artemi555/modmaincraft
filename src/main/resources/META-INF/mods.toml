@@ -4,12 +4,13 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="footballdisco"
-version="1.0.1"
+version="1.0.2"
 displayName="Football Disco"
 authors="Artemi555"
 description='''
 10 pixel-art portraits of football players and one irreversible world event:
 press the Brian Mbeumo block with an empty hand and the world forever becomes a hellish football disco.
+The event starts immediately, with no confirmation screen.
 '''
 
 [[dependencies.footballdisco]]
