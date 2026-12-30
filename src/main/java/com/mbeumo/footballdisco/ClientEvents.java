@@ -65,7 +65,9 @@ public final class ClientEvents {
 
         @Override
         public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-            this.renderBackground(graphics, mouseX, mouseY, partialTick);
+            // NOTE: do NOT call renderBackground() here. In 1.21.11 Screen.renderWithTooltipAndSubtitles
+            // already renders the (blurred) background before calling render(); calling it again would
+            // blur twice in one frame and crash with "Can only blur once per frame".
             super.render(graphics, mouseX, mouseY, partialTick);
             int centerX = this.width / 2;
             graphics.drawCenteredString(this.font, TITLE, centerX, 25, 0xFFFFFF);
