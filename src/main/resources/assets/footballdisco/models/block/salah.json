@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "footballdisco:block/side",
+    "north": "footballdisco:block/salah",
+    "south": "footballdisco:block/side",
+    "east": "footballdisco:block/side",
+    "west": "footballdisco:block/side",
+    "up": "footballdisco:block/top",
+    "down": "footballdisco:block/top"
+  }
+}

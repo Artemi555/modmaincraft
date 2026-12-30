@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "footballdisco:block/mbappe",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "footballdisco:block/mbappe",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "footballdisco:block/mbappe",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "footballdisco:block/mbappe",
+      "y": 270
+    }
+  }
+}

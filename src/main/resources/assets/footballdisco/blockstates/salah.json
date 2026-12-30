@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "footballdisco:block/salah",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "footballdisco:block/salah",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "footballdisco:block/salah",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "footballdisco:block/salah",
+      "y": 270
+    }
+  }
+}

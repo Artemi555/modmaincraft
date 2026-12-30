@@ -1,0 +1,71 @@
+// Football Disco — Forge mod for Minecraft 1.21.11 / Forge 61.1.5
+// Minimal ForgeGradle 7 workspace (same layout as the official Forge MDK for 1.21.11).
+plugins {
+    id 'java'
+    id 'idea'
+    id 'eclipse'
+    id 'net.minecraftforge.gradle' version '[7.0.3,8)'
+}
+
+version = '1.0.0'
+group = 'com.mbeumo.footballdisco'
+
+// Minecraft 1.21.11 ships with Java 21, so the mod targets Java 21.
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+minecraft {
+    // Official Mojang mappings for Minecraft 1.21.11 (exactly what Forge 61.1.5 uses).
+    mappings channel: 'official', version: '1.21.11'
+
+    runs {
+        configureEach {
+            workingDir = layout.projectDirectory.dir('run')
+            systemProperty 'forge.enabledGameTestNamespaces', 'footballdisco'
+        }
+
+        register('client')
+
+        register('server') {
+            args '--nogui'
+        }
+
+        register('gameTestServer')
+
+        register('data') {
+            workingDir = layout.projectDirectory.dir('run-data')
+            args '--mod', 'footballdisco', '--all',
+                 '--output', layout.projectDirectory.dir('src/generated/resources'),
+                 '--existing', layout.projectDirectory.dir('src/main/resources')
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+
+dependencies {
+    // EXACT target: Minecraft 1.21.11 + Forge 61.1.5
+    implementation minecraft.dependency('net.minecraftforge:forge:1.21.11-61.1.5')
+    annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.1'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    manifest {
+        attributes([
+            'Specification-Title'     : 'footballdisco',
+            'Specification-Vendor'    : 'mbeumo',
+            'Specification-Version'   : '1',
+            'Implementation-Title'    : project.name,
+            'Implementation-Version'  : project.version,
+            'Implementation-Vendor'   : 'mbeumo'
+        ])
+    }
+}

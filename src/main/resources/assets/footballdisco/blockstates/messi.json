@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "footballdisco:block/messi",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "footballdisco:block/messi",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "footballdisco:block/messi",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "footballdisco:block/messi",
+      "y": 270
+    }
+  }
+}

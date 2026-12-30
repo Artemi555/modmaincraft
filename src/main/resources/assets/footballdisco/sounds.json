@@ -1,0 +1,12 @@
+{
+  "disco_music": {
+    "category": "music",
+    "subtitle": "footballdisco.subtitle.disco_music",
+    "sounds": [
+      {
+        "name": "footballdisco:music/disco",
+        "stream": true
+      }
+    ]
+  }
+}
