@@ -9,5 +9,7 @@
   "block.footballdisco.bellingham": "Jude Bellingham Portrait",
   "block.footballdisco.vinicius": "Vinicius Jr Portrait",
   "block.footballdisco.brunof": "Bruno Fernandes Portrait",
-  "itemGroup.footballdisco.tab": "Football Disco"
+  "itemGroup.footballdisco.tab": "Football Disco",
+  "entity.footballdisco.giant_mbeumo": "Giant Brian Mbeumo",
+  "footballdisco.subtitle.disco_music": "Disco music"
 }

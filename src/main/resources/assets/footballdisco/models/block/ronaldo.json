@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:block/cube",
   "textures": {
-    "particle": "footballdisco:block/side",
+    "particle": "footballdisco:block/ronaldo",
     "north": "footballdisco:block/ronaldo",
-    "south": "footballdisco:block/side",
-    "east": "footballdisco:block/side",
-    "west": "footballdisco:block/side",
+    "south": "footballdisco:block/ronaldo",
+    "east": "footballdisco:block/ronaldo",
+    "west": "footballdisco:block/ronaldo",
     "up": "footballdisco:block/top",
     "down": "footballdisco:block/top"
   }

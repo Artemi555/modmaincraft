@@ -18,3 +18,7 @@ bin/
 # OS
 .DS_Store
 Thumbs.db
+
+# Local scratch / experiment files (not part of the mod)
+mc2.tgz
+image-search/

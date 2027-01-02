@@ -9,5 +9,7 @@
   "block.footballdisco.bellingham": "Портрет: Джуд Беллингем",
   "block.footballdisco.vinicius": "Портрет: Винисиус Жуниор",
   "block.footballdisco.brunof": "Портрет: Бруну Фернандеш",
-  "itemGroup.footballdisco.tab": "Футбольная дискотека"
+  "itemGroup.footballdisco.tab": "Футбольная дискотека",
+  "entity.footballdisco.giant_mbeumo": "Гигантский Брайан Мбеумо",
+  "footballdisco.subtitle.disco_music": "Диско-музыка"
 }
