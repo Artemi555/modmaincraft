@@ -27,6 +27,8 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Server-side engine for the single, irreversible "hellish football disco" event (v1.1.0).
@@ -76,6 +78,13 @@ public final class DiscoManager {
     /** Positions of lava that should spread faster than vanilla allows. */
     private static final Deque<BlockPos> lavaQueue = new ArrayDeque<>();
     private static final Set<Long> lavaQueued = new HashSet<>();
+
+    /** Blocks of the rotating disco ball, ordered around its equator/latitudes. */
+    private static final List<DiscoBallBlock> discoBallBlocks = new ArrayList<>();
+    private static int discoBallAngle = 0;
+    private static int discoBallPhaseTicks = 0;
+    /** Client-visible flag: the ball is spinning right now. */
+    private static boolean discoBallSpinning = false;
 
     /** The permanent "hellish disco" boss bar. Vanilla turns this into pitch-black sky + fog. */
     private static ServerBossEvent bossBar;
@@ -138,6 +147,42 @@ public final class DiscoManager {
         applyHellRules(level, server);
         ensureGiant(level, originX, originY, originZ);
         ensureBossBar(level);
+        // Re-collect the disco ball cells so it keeps spinning after a restart.
+        if (discoBallBlocks.isEmpty()) {
+            rebuildDiscoBallIndex(level);
+        }
+    }
+
+    /** Re-discovers the disco ball cells in an already generated world (after a reload). */
+    private static void rebuildDiscoBallIndex(ServerLevel level) {
+        if (!level.hasChunkAt(new BlockPos(originX, 64, originZ))) {
+            return; // origin chunk is not loaded yet - the ball keeps its old cells
+        }
+        int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING, originX, originZ);
+        int cy = Math.min(level.getMaxY() + 1 - 12, ground + 24);
+        int r = 5;
+        boolean found = false;
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dy = -r; dy <= r; dy++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if (dx * dx + dy * dy + dz * dz > r * r) {
+                        continue;
+                    }
+                    BlockPos pos = new BlockPos(originX + dx, cy + dy, originZ + dz);
+                    if (!level.hasChunkAt(pos)) {
+                        continue;
+                    }
+                    Block block = level.getBlockState(pos).getBlock();
+                    if (block == Blocks.SHROOMLIGHT || block == Blocks.GLASS) {
+                        double a = Math.atan2(dz, dx);
+                        discoBallBlocks.add(new DiscoBallBlock(pos, dx, dy, dz,
+                                ((int) Math.floor((a / (Math.PI * 2.0)) * 24.0 + 0.5)) & 23));
+                        found = true;
+                    }
+                }
+            }
+        }
+        discoBallSpinning = found;
     }
 
     /**
@@ -263,6 +308,7 @@ public final class DiscoManager {
             accelerateLava(world);
         }
         tickCounter++;
+        spinDiscoBall(world);
         if (tickCounter % 20 == 0 && !world.players().isEmpty()) {
             foreverShowPulse();
         }
@@ -497,11 +543,16 @@ public final class DiscoManager {
         }
     }
 
-    /** Huge disco ball: a sphere of glass + shroomlights above the origin. */
+    /**
+     * Huge disco ball: a sphere of glass + shroomlights above the origin. The sphere is
+     * recorded so that {@link #spinDiscoBall(ServerLevel)} can rotate its lights around the
+     * vertical axis, which makes the ball look like it is turning.
+     */
     private static void buildDiscoBall(ServerLevel level, int x, int z) {
         int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
         int cy = Math.min(level.getMaxY() + 1 - 12, ground + 24);
         int r = 5;
+        discoBallBlocks.clear();
         for (int dx = -r; dx <= r; dx++) {
             for (int dy = -r; dy <= r; dy++) {
                 for (int dz = -r; dz <= r; dz++) {
@@ -512,7 +563,52 @@ public final class DiscoManager {
                             level.setBlock(pos, glass ? Blocks.GLASS.defaultBlockState()
                                     : Blocks.SHROOMLIGHT.defaultBlockState(), 2);
                         }
+                        // Every cell of the sphere takes part in the rotation pattern: as the
+                        // phase moves, a vertical band of light travels around the globe.
+                        double a = Math.atan2(dz, dx);
+                        discoBallBlocks.add(new DiscoBallBlock(pos, dx, dy, dz,
+                                ((int) Math.floor((a / (Math.PI * 2.0)) * 24.0 + 0.5)) & 23));
                     }
+                }
+            }
+        }
+        discoBallSpinning = true;
+    }
+
+    /** One lit cube of the disco ball; {@code angleIndex} is its angle slot around the ball. */
+    private record DiscoBallBlock(BlockPos pos, int dx, int dy, int dz, int angleIndex) {
+    }
+
+    /**
+     * Rotates the light pattern of the disco ball: every 4 ticks the "phase" of the globe
+     * moves one step, so cells switch between glass and shroomlight and the ball reads as
+     * spinning. Bounded to a handful of block updates per tick.
+     */
+    private static void spinDiscoBall(ServerLevel level) {
+        if (!discoBallSpinning || discoBallBlocks.isEmpty()) {
+            return;
+        }
+        if (++discoBallPhaseTicks < 4) {
+            return;
+        }
+        discoBallPhaseTicks = 0;
+        discoBallAngle = (discoBallAngle + 1) & 23;
+        int changed = 0;
+        for (DiscoBallBlock cell : new ArrayList<>(discoBallBlocks)) {
+            // A 3-cell-wide band of light travels around the globe as the phase changes,
+            // with a second fainter band on the opposite side for extra sparkle.
+            int d = (cell.angleIndex() - discoBallAngle + 24) % 24;
+            boolean lit = d < 3 || (d >= 12 && d < 14);
+            BlockPos p = cell.pos();
+            if (!level.hasChunkAt(p)) {
+                continue;
+            }
+            BlockState want = lit ? Blocks.SHROOMLIGHT.defaultBlockState()
+                    : Blocks.GLASS.defaultBlockState();
+            if (!level.getBlockState(p).is(want.getBlock())) {
+                level.setBlock(p, want, 2);
+                if (++changed >= 24) {
+                    break;
                 }
             }
         }
@@ -600,5 +696,10 @@ public final class DiscoManager {
                         SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.MUSIC, 1.2F, 0.8F);
             }
         }
+        // Musical notes rising around the giant dancer, so the star of the show stays lively.
+        world.sendParticles(ParticleTypes.NOTE, originX + 0.5, originY + 16.0, originZ + 0.5,
+                12, 6.0, 4.0, 6.0, 0.0);
+        world.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, originX + 0.5, originY + 10.0, originZ + 0.5,
+                8, 5.0, 3.0, 5.0, 0.02);
     }
 }

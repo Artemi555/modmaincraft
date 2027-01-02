@@ -33,6 +33,8 @@ public class GiantMbeumo extends Monster {
             SynchedEntityData.defineId(GiantMbeumo.class, EntityDataSerializers.BYTE);
 
     private int danceTicker = 0;
+    /** How fast the giant turns on the spot while dancing (degrees per tick). */
+    private static final float DANCE_SPIN_DEGREES_PER_TICK = 1.5F;
 
     public GiantMbeumo(EntityType<? extends GiantMbeumo> type, Level level) {
         super(type, level);
@@ -71,6 +73,11 @@ public class GiantMbeumo extends Monster {
                 if ((this.danceTicker & 1) == 0) {
                     this.entityData.set(DATA_DANCE_TICK, this.danceTicker);
                 }
+                // The giant slowly spins on the spot like a stage performer, so the whole
+                // dance is visible from every side and the show never looks frozen.
+                this.setYRot(this.getYRot() + DANCE_SPIN_DEGREES_PER_TICK);
+                this.yBodyRot = this.getYRot();
+                this.yHeadRot = this.getYRot();
             }
             // Keep the giant anchored: it never falls and never walks away.
             this.setDeltaMovement(0.0, 0.0, 0.0);
